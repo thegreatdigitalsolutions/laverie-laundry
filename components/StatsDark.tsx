@@ -36,7 +36,7 @@ export default function StatsDark() {
       label: isEn ? "Tons of Laundry Processed" : "Ton Cucian Diproses",
       description: isEn
         ? `Over ${formattedKg} kg of everyday clothes and fine home linens washed with eco-friendly formulas since Jan 2024.`
-        : `Lebih dari ${formattedKg} kg cucian harian dan linen telah dicuci higienis sejak 1 Januari 2024 (+500 kg/bulan).`,
+        : `Lebih dari ${formattedKg} kg cucian harian dan linen telah dicuci higienis.`,
     },
     {
       value: `${formattedPcs}+ Pcs`,
@@ -56,8 +56,8 @@ export default function StatsDark() {
       value: isEn ? "12 Hours" : "12 Jam",
       label: isEn ? "Same-Day Express" : "Layanan Kilat Hari yang Sama",
       description: isEn
-        ? "Picked up before 10 AM, returned fresh, crisp, and sealed before 10 PM dinner."
-        : "Dijemput sebelum jam 10 pagi, diantar kembali bersih wangi dalam kemasan steril sebelum jam 10 malam.",
+        ? "Picked up before 08:00, returned fresh, crisp, and sealed before 20:00 dinner."
+        : "Dijemput sebelum 08:00, diantar kembali bersih wangi dalam kemasan steril sebelum pukul 08:00",
     },
   ];
 

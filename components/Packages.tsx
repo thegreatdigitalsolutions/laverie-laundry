@@ -237,8 +237,8 @@ export default function Packages({ products }: PackagesProps) {
         <div className="mb-6 flex items-center justify-between text-xs text-[#6B7974] dark:text-slate-400">
           <span>
             {isEn
-              ? `Showing ${filteredProducts.length > 0 ? startIndex + 1 : 0}–${endIndex} of ${filteredProducts.length} items`
-              : `Menampilkan ${filteredProducts.length > 0 ? startIndex + 1 : 0}–${endIndex} dari ${filteredProducts.length} item`}
+              ? `Showing ${filteredProducts.length > 0 ? startIndex + 1 : 0}-${endIndex} of ${filteredProducts.length} items`
+              : `Menampilkan ${filteredProducts.length > 0 ? startIndex + 1 : 0}-${endIndex} dari ${filteredProducts.length} item`}
           </span>
         </div>
 

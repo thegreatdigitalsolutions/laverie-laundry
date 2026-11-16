@@ -79,7 +79,7 @@ export default function OutletsManager({ initialOutlets }: OutletsManagerProps) 
       phone: "+62 812-3456-7890",
       description: "Express laundry care and concierge handoff for boutique hotels and villas.",
       address: "Street Address, City, Province",
-      openingHours: "07:30 AM – 21:00 PM Daily",
+      openingHours: "07:30 - 21:00 Daily",
       dispatch: "Coverage for local hotels and residences",
       mapsUrl: "https://maps.google.com",
       mapsEmbedUrl: "https://maps.google.com/maps?q=Bali&t=&z=15&ie=UTF8&iwloc=&output=embed",

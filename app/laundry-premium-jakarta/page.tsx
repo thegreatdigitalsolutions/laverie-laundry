@@ -24,7 +24,7 @@ const branches = [
     phone: "08170078883",
     whatsapp: "628170078883",
     address: "Pantai Indah Kapuk (PIK), Jakarta Utara, DKI Jakarta",
-    hours: "Setiap hari, 07:30–21:00. Express cutoff 10:00 AM.",
+    hours: "Setiap hari, 07:30-21:00. Express cutoff 10:00 AM.",
     service:
       "Melayani kebutuhan laundry untuk hotel, vila, dan hunian di sekitar Pantai Indah Kapuk serta area Jakarta Utara.",
     map: "https://www.google.com/maps/search/?api=1&query=Laverie+Premium+Laundry+PIK+Jakarta",
@@ -35,7 +35,7 @@ const branches = [
     whatsapp: "628170078884",
     address:
       "Bay Walk Mall, Jl. Pluit Karang Ayu Barat LGMF 3, RT.20/RW.2, Pluit, Penjaringan, Jakarta Utara, DKI Jakarta 14450",
-    hours: "Setiap hari, 07:00–22:00. Express cutoff 10:00 AM.",
+    hours: "Setiap hari, 07:00-22:00. Express cutoff 10:00 AM.",
     service:
       "Melayani penjemputan harian untuk pelanggan di kawasan GreenBay Pluit dan area sekitarnya.",
     map: "https://www.google.com/maps/search/?api=1&query=Bay+Walk+Mall+Pluit+Jakarta",

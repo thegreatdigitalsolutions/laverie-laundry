@@ -11,7 +11,7 @@ The homepage journey from section 3 to 6 is now treated as one editorial story: 
 5. FAQ — editorial chapter 03, calm reassurance-led layout and existing CMS accordion content
 6. Outlet — editorial chapter 04, location discovery and existing outlet selector, maps, phone and WhatsApp actions
 
-Testimonials and trust metrics remain available before the service journey so the requested 3–6 sequence stays uninterrupted.
+Testimonials and trust metrics remain available before the service journey so the requested 3-6 sequence stays uninterrupted.
 
 ## Preserved
 - Home and Philosophy component source files were not modified.

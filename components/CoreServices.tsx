@@ -118,7 +118,7 @@ export default function CoreServices() {
                   <h3 className="font-headline font-normal text-xl sm:text-2xl text-white tracking-tight leading-snug mb-2 break-words">
                     <span>{primaryTitle}</span>
                     {secondaryTitle && (
-                      <span className="text-[#8EE0D2] font-normal"> – {secondaryTitle}</span>
+                      <span className="text-[#8EE0D2] font-normal"> - {secondaryTitle}</span>
                     )}
                   </h3>
 

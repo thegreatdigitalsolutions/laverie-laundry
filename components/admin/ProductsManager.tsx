@@ -495,7 +495,7 @@ export default function ProductsManager({ initialProducts }: ProductsManagerProp
           <span>
             {filteredProducts.length > 0 ? (
               <>
-                Showing <strong className="text-gray-900 dark:text-white">{startIndex + 1}–{endIndex}</strong> of{" "}
+                Showing <strong className="text-gray-900 dark:text-white">{startIndex + 1}-{endIndex}</strong> of{" "}
                 <strong className="text-gray-900 dark:text-white">{filteredProducts.length}</strong> products
               </>
             ) : (
