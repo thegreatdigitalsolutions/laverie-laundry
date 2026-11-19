@@ -91,7 +91,7 @@ export default async function Home() {
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
-      <div className="min-h-screen flex flex-col bg-white dark:bg-[#03070C] text-gray-900 dark:text-[#F8FAFC] transition-colors duration-300">
+      <div className="min-h-screen flex flex-col bg-white dark:bg-[#0E161D] text-gray-900 dark:text-[#F8FAFC] transition-colors duration-300">
         <Navbar />
         <main className="flex-1">
           <Hero />

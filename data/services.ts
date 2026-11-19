@@ -71,13 +71,13 @@ export const servicesData: ServiceItem[] = [
     quote: "Because the pieces you value deserve care beyond the ordinary.",
     quote_id:
       "Karena pakaian berharga Anda layak mendapatkan perawatan di luar yang biasa.",
-    price: "Start from 35K per piece",
-    price_id: "Mulai dari 35K per helai",
-    priceStarting: "35K",
-    priceStarting_id: "35K",
+    price: "Start from 35,000",
+    price_id: "Mulai dari 35.000",
+    priceStarting: "35.000",
+    priceStarting_id: "35.000",
     unit: "/ piece",
     unit_id: "/ helai",
-    image: "/images/services/delicates.png",
+    image: "/images/services/delicates-scarf.png",
     whatsappMessage:
       "Halo Laverie! Saya ingin konsultasi dan memesan layanan 02 / Delicates (The Delicates).",
     whatsappMessage_en:

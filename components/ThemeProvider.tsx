@@ -14,13 +14,22 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
+  const [theme, setThemeState] = useState<Theme>("light");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Read saved theme from localStorage or default to dark as requested for premium look
-    const saved = localStorage.getItem("laverie-theme") as Theme | null;
-    const initialTheme: Theme = saved === "light" ? "light" : "dark";
+    // Default to light theme for a bright, fresh, and welcoming luxury aesthetic
+    const migrated = localStorage.getItem("laverie-theme-migrated-light");
+    let initialTheme: Theme = "light";
+
+    if (!migrated) {
+      localStorage.setItem("laverie-theme-migrated-light", "true");
+      localStorage.setItem("laverie-theme", "light");
+      initialTheme = "light";
+    } else {
+      const saved = localStorage.getItem("laverie-theme") as Theme | null;
+      initialTheme = saved === "dark" ? "dark" : "light";
+    }
     
     setThemeState(initialTheme);
     applyTheme(initialTheme);

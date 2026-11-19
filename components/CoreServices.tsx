@@ -109,8 +109,8 @@ export default function CoreServices() {
                   priority={idx < 2}
                 />
 
-                {/* 2. Seamless dark gradient overlay for effortless legibility */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/15 transition-colors duration-500 group-hover:from-black/98 group-hover:via-black/75 pointer-events-none" />
+                {/* 2. Seamless subtle gradient overlay for effortless legibility while keeping imagery bright */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/5 transition-colors duration-500 group-hover:from-black/90 group-hover:via-black/50 pointer-events-none" />
 
                 {/* 3. Bottom Content: Combined Title & Brief Description, with Full Description expanding on hover */}
                 <div className="relative z-10 flex flex-col justify-end text-white min-w-0">
