@@ -233,6 +233,22 @@ function handleLogin(email, password, passwordHash) {
 // PACKAGES MODULE
 // ==========================================
 
+const PACKAGE_HEADERS = [
+  "id",
+  "title",
+  "title_id",
+  "titleSecondary",
+  "titleSecondary_id",
+  "quote",
+  "quote_id",
+  "description",
+  "description_id",
+  "price",
+  "price_id",
+  "whatsappMessage",
+  "whatsappMessage_en",
+];
+
 function getPackagesSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName("Packages");
@@ -255,94 +271,90 @@ function getPackagesData() {
     return String(h).trim().toLowerCase();
   });
 
-  const idCol = headers.indexOf("id");
-  const nameCol = headers.indexOf("name");
-  const badgeCol = headers.indexOf("badge");
-  const priceCol = headers.indexOf("price");
-  const unitCol = headers.indexOf("unit");
-  const turnaroundCol = headers.indexOf("turnaround");
-  const descCol = headers.indexOf("description");
-  const featuresCol = headers.indexOf("features");
-  const popCol = headers.indexOf("popular");
-  const waCol = headers.indexOf("whatsappmessage");
+  // If the sheet still uses the legacy schema (no title/quote columns), return new defaults
+  if (headers.indexOf("title") === -1 && headers.indexOf("title_id") === -1) {
+    return getDefaultPackagesList();
+  }
 
-  const turnaroundEnCol = headers.indexOf("turnaround_en");
-  const descEnCol = headers.indexOf("description_en");
-  const featuresEnCol = headers.indexOf("features_en");
-  const waEnCol = headers.indexOf("whatsappmessage_en");
+  const col = function (name) {
+    return headers.indexOf(name.toLowerCase());
+  };
+  const cell = function (row, name, fallback) {
+    const idx = col(name);
+    if (idx === -1 || idx >= row.length) return fallback !== undefined ? fallback : "";
+    const val = row[idx];
+    return val !== undefined && val !== null ? String(val).trim() : (fallback !== undefined ? fallback : "");
+  };
 
   const packages = [];
+
   for (let i = 1; i < data.length; i++) {
     const row = data[i];
-    const name = String(row[nameCol !== -1 ? nameCol : 1] || "").trim();
-    if (!name) continue;
+    const id = cell(row, "id", "pkg-" + i);
+    const titleId = cell(row, "title_id");
+    const titleEn = cell(row, "title") || translateIdToEn(titleId);
+    if (!titleId && !titleEn) continue;
 
-    const rawFeatures = String(row[featuresCol !== -1 ? featuresCol : 7] || "");
-    const featuresList = rawFeatures
-      .split("\n")
-      .map(function (f) {
-        return f.trim();
-      })
-      .filter(Boolean);
-
-    const isPop = row[popCol !== -1 ? popCol : 8];
-    const popular =
-      isPop === true ||
-      String(isPop).toLowerCase() === "true" ||
-      String(isPop).toLowerCase() === "yes" ||
-      String(isPop) === "1";
-
-    const turnaround = String(row[turnaroundCol !== -1 ? turnaroundCol : 5] || "").trim();
-    const description = String(row[descCol !== -1 ? descCol : 6] || "").trim();
-    const waMsg = String(row[waCol !== -1 ? waCol : 9] || "").trim();
-
-    // Localized values
-    const turnaroundEn =
-      turnaroundEnCol !== -1 && row[turnaroundEnCol]
-        ? String(row[turnaroundEnCol]).trim()
-        : translateIdToEn(turnaround);
-
-    const descEn =
-      descEnCol !== -1 && row[descEnCol]
-        ? String(row[descEnCol]).trim()
-        : translateIdToEn(description);
-
-    const waEn =
-      waEnCol !== -1 && row[waEnCol]
-        ? String(row[waEnCol]).trim()
-        : translateIdToEn(waMsg);
-
-    let featuresEn = [];
-    if (featuresEnCol !== -1 && row[featuresEnCol]) {
-      featuresEn = String(row[featuresEnCol])
-        .split("\n")
-        .map(function (f) {
-          return f.trim();
-        })
-        .filter(Boolean);
-    } else {
-      featuresEn = translateListIdToEn(featuresList);
-    }
+    const titleSecondaryId = cell(row, "titleSecondary_id");
+    const titleSecondaryEn = cell(row, "titleSecondary") || (titleSecondaryId ? translateIdToEn(titleSecondaryId) : "");
+    const descId = cell(row, "description_id");
+    const descEn = cell(row, "description") || translateIdToEn(descId);
+    const quoteId = cell(row, "quote_id");
+    const quoteEn = cell(row, "quote") || translateIdToEn(quoteId);
+    const priceId = cell(row, "price_id");
+    const priceEn = cell(row, "price") || translateIdToEn(priceId);
+    const waId = cell(row, "whatsappMessage");
+    const waEn = cell(row, "whatsappMessage_en") || translateIdToEn(waId);
 
     packages.push({
-      id: String(row[idCol !== -1 ? idCol : 0] || "pkg-" + i).trim(),
-      name: name,
-      badge: String(row[badgeCol !== -1 ? badgeCol : 2] || "").trim(),
-      price: String(row[priceCol !== -1 ? priceCol : 3] || "").trim(),
-      unit: String(row[unitCol !== -1 ? unitCol : 4] || "/ KG").trim(),
-      turnaround: turnaround,
-      turnaround_en: turnaroundEn,
-      description: description,
-      description_en: descEn,
-      features: featuresList,
-      features_en: featuresEn,
-      popular: popular,
-      whatsappMessage: waMsg,
+      id: id,
+      title: titleEn,
+      title_id: titleId || titleEn,
+      titleSecondary: titleSecondaryEn || undefined,
+      titleSecondary_id: titleSecondaryId || undefined,
+      quote: quoteEn,
+      quote_id: quoteId || quoteEn,
+      description: descEn,
+      description_id: descId || descEn,
+      price: priceEn,
+      price_id: priceId || priceEn,
+      whatsappMessage: waId,
       whatsappMessage_en: waEn,
     });
   }
 
   return packages.length > 0 ? packages : getDefaultPackagesList();
+}
+
+function buildPackageRow(pkg, index) {
+  const titleId = pkg.title_id || pkg.title || "";
+  const titleEn = pkg.title || translateIdToEn(titleId);
+  const titleSecondaryId = pkg.titleSecondary_id || "";
+  const titleSecondaryEn = pkg.titleSecondary || (titleSecondaryId ? translateIdToEn(titleSecondaryId) : "");
+  const descId = pkg.description_id || pkg.description || "";
+  const descEn = pkg.description || translateIdToEn(descId);
+  const quoteId = pkg.quote_id || pkg.quote || "";
+  const quoteEn = pkg.quote || translateIdToEn(quoteId);
+  const priceId = pkg.price_id || pkg.price || "";
+  const priceEn = pkg.price || translateIdToEn(priceId);
+  const waId = pkg.whatsappMessage || "";
+  const waEn = pkg.whatsappMessage_en || translateIdToEn(waId);
+
+  return [
+    pkg.id || "pkg-" + (index + 1),
+    titleEn,
+    titleId,
+    titleSecondaryEn,
+    titleSecondaryId,
+    quoteEn,
+    quoteId,
+    descEn,
+    descId,
+    priceEn,
+    priceId,
+    waId,
+    waEn,
+  ];
 }
 
 function savePackagesData(packagesList) {
@@ -353,55 +365,12 @@ function savePackagesData(packagesList) {
   const sheet = getPackagesSheet();
   sheet.clearContents();
 
-  const headers = [
-    "id",
-    "name",
-    "badge",
-    "price",
-    "unit",
-    "turnaround",
-    "turnaround_en",
-    "description",
-    "description_en",
-    "features",
-    "features_en",
-    "popular",
-    "whatsappMessage",
-    "whatsappMessage_en",
-  ];
-
-  const rows = [headers];
+  const rows = [PACKAGE_HEADERS];
   for (let i = 0; i < packagesList.length; i++) {
-    const pkg = packagesList[i];
-    const featuresStr = Array.isArray(pkg.features)
-      ? pkg.features.join("\n")
-      : String(pkg.features || "");
-
-    const featuresEnList = Array.isArray(pkg.features_en) && pkg.features_en.length > 0
-      ? pkg.features_en
-      : translateListIdToEn(Array.isArray(pkg.features) ? pkg.features : featuresStr.split("\n"));
-
-    const featuresEnStr = featuresEnList.join("\n");
-
-    rows.push([
-      pkg.id || "pkg-" + (i + 1),
-      pkg.name || "",
-      pkg.badge || "",
-      pkg.price || "",
-      pkg.unit || "/ KG",
-      pkg.turnaround || "",
-      pkg.turnaround_en || translateIdToEn(pkg.turnaround || ""),
-      pkg.description || "",
-      pkg.description_en || translateIdToEn(pkg.description || ""),
-      featuresStr,
-      featuresEnStr,
-      pkg.popular ? "TRUE" : "FALSE",
-      pkg.whatsappMessage || "",
-      pkg.whatsappMessage_en || translateIdToEn(pkg.whatsappMessage || ""),
-    ]);
+    rows.push(buildPackageRow(packagesList[i], i));
   }
 
-  sheet.getRange(1, 1, rows.length, headers.length).setValues(rows);
+  sheet.getRange(1, 1, rows.length, PACKAGE_HEADERS.length).setValues(rows);
   return createJsonResponse({
     success: true,
     message: "Packages updated successfully in Google Sheet.",
@@ -606,45 +575,13 @@ function saveTestimonialsData(testimonialsList) {
 // ==========================================
 
 function seedDefaultPackages(sheet) {
-  const headers = [
-    "id",
-    "name",
-    "badge",
-    "price",
-    "unit",
-    "turnaround",
-    "turnaround_en",
-    "description",
-    "description_en",
-    "features",
-    "features_en",
-    "popular",
-    "whatsappMessage",
-    "whatsappMessage_en",
-  ];
   const list = getDefaultPackagesList();
-  const rows = [headers];
+  const rows = [PACKAGE_HEADERS];
 
   for (let i = 0; i < list.length; i++) {
-    const p = list[i];
-    rows.push([
-      p.id,
-      p.name,
-      p.badge,
-      p.price,
-      p.unit,
-      p.turnaround,
-      p.turnaround_en || translateIdToEn(p.turnaround),
-      p.description,
-      p.description_en || translateIdToEn(p.description),
-      p.features.join("\n"),
-      (p.features_en || translateListIdToEn(p.features)).join("\n"),
-      p.popular ? "TRUE" : "FALSE",
-      p.whatsappMessage,
-      p.whatsappMessage_en || translateIdToEn(p.whatsappMessage),
-    ]);
+    rows.push(buildPackageRow(list[i], i));
   }
-  sheet.getRange(1, 1, rows.length, headers.length).setValues(rows);
+  sheet.getRange(1, 1, rows.length, PACKAGE_HEADERS.length).setValues(rows);
 }
 
 function seedDefaultFaqs(sheet) {
@@ -1065,59 +1002,104 @@ function getDefaultOutletsList() {
 function getDefaultPackagesList() {
   return [
     {
-      id: "regular",
-      name: "Regular Care",
-      badge: "",
-      price: "Rp 15.000",
-      unit: "/ KG",
-      turnaround: "24 - 48 Hours",
-      description: "Comprehensive care for your everyday garments and essentials.",
-      features: [
-        "Gentle temperature-controlled wash",
-        "Soft tumble dry cycle",
-        "Neat hotel-grade fold & packaging",
-        "Eco-certified fabric softener",
-        "Complimentary standard bag",
-      ],
-      popular: false,
-      whatsappMessage: "Hello Laverie! I would like to order the Regular Care package (/KG).",
+      id: "premium-kilo",
+      title: "Everyday Essentials",
+      title_id: "Everyday Essentials",
+      titleSecondary: "Premium Kilo",
+      titleSecondary_id: "Premium Kilo",
+      description:
+        "Designed for the rhythm of everyday life, our Premium Kilo service brings thoughtful care to the clothes you wear most. Each piece is treated with attention to cleanliness, freshness, and comfort, leaving your everyday wardrobe feeling beautifully refreshed.",
+      description_id:
+        "Dirancang untuk ritme keseharian Anda, layanan Premium Kilo menghadirkan perawatan penuh perhatian untuk pakaian yang paling sering Anda kenakan. Setiap helai dirawat dengan fokus pada kebersihan, kesegaran, dan kenyamanan, menjadikan busana harian Anda terasa segar kembali.",
+      quote:
+        "Because everyday essentials deserve more than just a wash — they deserve care that makes every day feel a little more effortless.",
+      quote_id:
+        "Karena pakaian harian Anda layak mendapatkan lebih dari sekadar dicuci — mereka berhak atas perawatan yang membuat setiap hari terasa lebih ringan.",
+      price: "Start from 15K per Kilo (minimum order 3 Kilograms)",
+      price_id: "Mulai dari 15K per Kilo (minimum order 3 Kilogram)",
+      whatsappMessage:
+        "Halo Laverie! Saya tertarik untuk konsultasi dan memesan layanan 01 / Premium Kilo (Everyday Essentials).",
+      whatsappMessage_en:
+        "Hello Laverie! I would like to inquire and book the 01 / Premium Kilo (Everyday Essentials) service.",
     },
     {
-      id: "express",
-      name: "12H Hotel Express",
-      badge: "MOST POPULAR",
-      price: "Rp 25.000",
-      unit: "/ KG",
-      turnaround: "Same Day (12 Hours)",
-      description: "Tailored for business trips, short getaways, and urgent itineraries.",
-      features: [
-        "Priority same-day express turnaround",
-        "Hotel lobby or doorstep pickup before 10 AM",
-        "Evening return before 10 PM",
-        "Wrinkle-release steam press",
-        "Anti-bacterial ozone sanitization",
-        "Sealed travel-ready packaging",
-      ],
-      popular: true,
-      whatsappMessage: "Hello Laverie! I would like to book the 12H Hotel Express package (Same Day).",
+      id: "delicates",
+      title: "The Delicates",
+      title_id: "The Delicates",
+      description:
+        "Some garments call for a different kind of attention. Our Delicates service is thoughtfully designed for pieces that require a gentler approach, from delicate fabrics to treasured wardrobe essentials. Each garment receives individual attention, with careful handling and considered treatment to preserve its texture, character, and natural elegance.",
+      description_id:
+        "Beberapa pakaian membutuhkan perhatian yang berbeda. Layanan Delicates kami dirancang secara khusus untuk busana yang membutuhkan pendekatan lebih lembut, mulai dari bahan kain halus hingga pakaian kesayangan Anda. Setiap helai ditangani secara individual dengan teknik cermat untuk menjaga tekstur, karakter, dan keanggunan alaminya.",
+      quote: "Because the pieces you value deserve care beyond the ordinary.",
+      quote_id:
+        "Karena pakaian berharga Anda layak mendapatkan perawatan di luar yang biasa.",
+      price: "Start from 35,000",
+      price_id: "Mulai dari 35.000",
+      whatsappMessage:
+        "Halo Laverie! Saya ingin konsultasi dan memesan layanan 02 / Delicates (The Delicates).",
+      whatsappMessage_en:
+        "Hello Laverie! I would like to inquire and book the 02 / Delicates (The Delicates) service.",
     },
     {
-      id: "premium",
-      name: "Delicate & Premium",
-      badge: "BESPOKE CARE",
-      price: "Rp 35.000",
-      unit: "/ Piece / KG",
-      turnaround: "24 - 36 Hours",
-      description: "Specialized gentle care for suits, silks, designer wear, and fine linen.",
-      features: [
-        "Individual fabric inspection & spot treatment",
-        "Dermatologically tested premium detergent",
-        "Hand steam & artisan pressing",
-        "Garment hanger & breathable dust cover",
-        "Ideal for business blazers, dresses & woolens",
-      ],
-      popular: false,
-      whatsappMessage: "Hello Laverie! I would like to enquire about the Delicate & Premium Care package.",
+      id: "bedlinen",
+      title: "The Linen Collection",
+      title_id: "The Linen Collection",
+      titleSecondary: "Bedlinen",
+      titleSecondary_id: "Bedlinen",
+      description:
+        "A restful home begins with the comfort of beautifully cared-for linens. From bed sheets to duvet covers and pillowcases, each piece receives thoughtful cleaning and attentive finishing to restore its freshness, softness, and inviting feel. With a considered approach to every detail, we bring renewed comfort to your personal sanctuary, making every return to rest feel effortlessly special.",
+      description_id:
+        "Kenyamanan istirahat di rumah berawal dari sprei dan linen yang dirawat dengan sempurna. Dari sprei, duvet cover, hingga sarung bantal, setiap helai dibersihkan dan diselesaikan dengan penuh perhatian untuk mengembalikan kesegaran, kelembutan, dan rasa nyaman. Kami menghadirkan kembali kenyamanan pada ruang istirahat pribadi Anda.",
+      quote: "Because true comfort is found in the little things.",
+      quote_id:
+        "Karena kenyamanan sejati berawal dari hal-hal kecil yang dirawat dengan baik.",
+      price: "Start from 50K per piece",
+      price_id: "Mulai dari 50K per helai",
+      whatsappMessage:
+        "Halo Laverie! Saya ingin konsultasi dan memesan layanan 03 / Bedlinen (The Linen Collection).",
+      whatsappMessage_en:
+        "Hello Laverie! I would like to inquire and book the 03 / Bedlinen (The Linen Collection) service.",
+    },
+    {
+      id: "recoloring",
+      title: "Color Revival",
+      title_id: "Color Revival",
+      titleSecondary: "Recoloring",
+      titleSecondary_id: "Recoloring",
+      description:
+        "Some pieces are simply too special to let go. Our Recoloring service offers a thoughtful way to bring renewed life to garments that have lost their original vibrancy, restoring depth and richness to their color. Through a careful recoloring process, we help refresh the appearance of your cherished pieces while preserving what makes them worth keeping.",
+      description_id:
+        "Beberapa pakaian terlalu berharga untuk dilepaskan begitu saja. Layanan Recoloring kami menawarkan cara terbaik untuk mengembalikan kehidupan pada busana yang telah memudar, memulihkan kedalaman dan kekayaan warnanya. Melalui proses pewarnaan ulang yang presisi, kami memperbarui tampilan pakaian kesayangan Anda tanpa menghilangkan kenangan berharga di setiap seratnya.",
+      quote:
+        "A new expression of color, with the same memories woven into every thread.",
+      quote_id:
+        "Ekspresi warna yang baru, dengan kenangan yang tetap hidup di setiap jalinan benang.",
+      price: "Start from 80K per piece",
+      price_id: "Mulai dari 80K per helai",
+      whatsappMessage:
+        "Halo Laverie! Saya ingin konsultasi dan memesan layanan 04 / Recoloring (Color Revival).",
+      whatsappMessage_en:
+        "Hello Laverie! I would like to inquire and book the 04 / Recoloring (Color Revival) service.",
+    },
+    {
+      id: "shoepreme",
+      title: "Shoe & Bag Atelier",
+      title_id: "Shoe & Bag Atelier",
+      titleSecondary: "Shoepreme",
+      titleSecondary_id: "Shoepreme",
+      description:
+        "Some of your most treasured pieces deserve attention beyond everyday care. Through our collaboration with Shoepreme, we bring specialized care to your shoes and bags, treating each piece with an understanding of its material, craftsmanship, and character. From gentle cleaning to thoughtful restoration, every process is approached with precision and attention to detail, helping preserve the beauty and extend the life of the pieces you love.",
+      description_id:
+        "Beberapa koleksi paling berharga Anda berhak mendapatkan perhatian di luar perawatan biasa. Melalui kolaborasi eksklusif kami bersama Shoepreme, kami menghadirkan perawatan khusus untuk sepatu dan tas Anda, memperlakukan setiap item dengan pemahaman mendalam atas material dan keahlian buatannya. Dari pembersihan lembut hingga restorasi menyeluruh, membantu merawat keindahan dan memperpanjang masa pakai barang kesayangan Anda.",
+      quote: "Because exceptional care should never stop at your wardrobe.",
+      quote_id:
+        "Karena perawatan istimewa tidak seharusnya berhenti hanya pada pakaian Anda.",
+      price: "Start from 100K per pair",
+      price_id: "Mulai dari 100K per pasang",
+      whatsappMessage:
+        "Halo Laverie! Saya ingin konsultasi dan memesan layanan 05 / Shoe & Bag Atelier bersama Shoepreme.",
+      whatsappMessage_en:
+        "Hello Laverie! I would like to inquire and book the 05 / Shoe & Bag Atelier in collaboration with Shoepreme.",
     },
   ];
 }

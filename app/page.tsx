@@ -96,8 +96,8 @@ export default async function Home() {
         <main className="flex-1">
           <Hero />
           <Philosophy />
-          <CoreServices />
-          <Packages items={packages} products={products} />
+          <CoreServices items={packages} />
+          <Packages products={products} />
           <FAQ items={faqs} />
           <OutletsSection outlets={outlets} />
           <Testimonials items={testimonials} />

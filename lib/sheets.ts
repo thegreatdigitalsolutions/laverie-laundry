@@ -115,6 +115,44 @@ export async function authenticateAdmin(
   }
 }
 
+async function enrichPackageTranslations(pkg: PackageItem, index: number): Promise<PackageItem> {
+  const defaultPkg = defaultPackages.find((d) => d.id === pkg.id) || defaultPackages[index];
+  const title = pkg.title || (await translateIdToEn(pkg.title_id));
+  const titleSecondary =
+    pkg.titleSecondary
+      ? pkg.titleSecondary
+      : pkg.titleSecondary_id
+      ? await translateIdToEn(pkg.titleSecondary_id)
+      : undefined;
+  const description = pkg.description || (await translateIdToEn(pkg.description_id));
+  const quote = pkg.quote || (await translateIdToEn(pkg.quote_id));
+  const price = pkg.price || (await translateIdToEn(pkg.price_id));
+  const whatsappMessage_en =
+    pkg.whatsappMessage_en || (await translateIdToEn(pkg.whatsappMessage));
+
+  return {
+    ...pkg,
+    image: defaultPkg?.image || pkg.image || "/images/services/premium-kilo.png",
+    title,
+    titleSecondary,
+    description,
+    quote,
+    price,
+    whatsappMessage_en,
+  };
+}
+
+function isNewPackageTemplate(items: unknown): items is PackageItem[] {
+  return (
+    Array.isArray(items) &&
+    items.length > 0 &&
+    typeof items[0] === "object" &&
+    items[0] !== null &&
+    "title" in items[0] &&
+    "quote" in items[0]
+  );
+}
+
 /**
  * Ensures all dynamic content fields have English translations populated.
  * If inputted in Indonesian without English, translates on the server and caches it.
@@ -126,25 +164,7 @@ async function enrichContentWithTranslations(raw: {
   outlets: OutletItem[];
 }) {
   const [enrichedPackages, enrichedFaqs, enrichedTestimonials, enrichedOutlets] = await Promise.all([
-    Promise.all(
-      raw.packages.map(async (pkg) => {
-        const turnaround_en = pkg.turnaround_en || (await translateIdToEn(pkg.turnaround));
-        const description_en = pkg.description_en || (await translateIdToEn(pkg.description));
-        const features_en =
-          Array.isArray(pkg.features_en) && pkg.features_en.length > 0
-            ? pkg.features_en
-            : await translateListIdToEn(pkg.features || []);
-        const whatsappMessage_en = pkg.whatsappMessage_en || (await translateIdToEn(pkg.whatsappMessage));
-
-        return {
-          ...pkg,
-          turnaround_en,
-          description_en,
-          features_en,
-          whatsappMessage_en,
-        };
-      })
-    ),
+    Promise.all(raw.packages.map((pkg, idx) => enrichPackageTranslations(pkg, idx))),
     Promise.all(
       raw.faqs.map(async (faq) => {
         const question_en = faq.question_en || (await translateIdToEn(faq.question));
@@ -238,7 +258,7 @@ export async function getCMSContent(): Promise<{
 
     const data = await response.json();
     const rawData = {
-      packages: Array.isArray(data.packages) && data.packages.length > 0 ? data.packages : defaultPackages,
+      packages: isNewPackageTemplate(data.packages) ? data.packages : defaultPackages,
       faqs: Array.isArray(data.faqs) && data.faqs.length > 0 ? data.faqs : defaultFaqs,
       testimonials:
         Array.isArray(data.testimonials) && data.testimonials.length > 0
@@ -374,16 +394,7 @@ export async function savePackagesToSheet(
 
   try {
     const enrichedPackages = await Promise.all(
-      packagesList.map(async (pkg) => ({
-        ...pkg,
-        turnaround_en: pkg.turnaround_en || (await translateIdToEn(pkg.turnaround)),
-        description_en: pkg.description_en || (await translateIdToEn(pkg.description)),
-        features_en:
-          Array.isArray(pkg.features_en) && pkg.features_en.length > 0
-            ? pkg.features_en
-            : await translateListIdToEn(pkg.features || []),
-        whatsappMessage_en: pkg.whatsappMessage_en || (await translateIdToEn(pkg.whatsappMessage)),
-      }))
+      packagesList.map((pkg, idx) => enrichPackageTranslations(pkg, idx))
     );
 
     const response = await fetch(GOOGLE_SCRIPT_URL, {

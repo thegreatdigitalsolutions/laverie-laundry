@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { useOutlets } from "@/context/OutletsContext";
-import { servicesData, ServiceItem } from "@/data/services";
+import { PackageItem, packages as defaultPackages } from "@/data/packages";
 import SectionHeader from "@/components/SectionHeader";
 
 function WhatsAppIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -15,13 +15,18 @@ function WhatsAppIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-export default function CoreServices() {
+interface CoreServicesProps {
+  items?: PackageItem[];
+}
+
+export default function CoreServices({ items }: CoreServicesProps) {
   const { t, locale } = useLanguage();
   const { openNearestChat, getNearestChatUrl, isWithin5km } = useOutlets();
   const isEn = locale === "en";
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const packagesList = items && items.length > 0 ? items : defaultPackages;
 
-  const handleOrder = (svc: ServiceItem) => {
+  const handleOrder = (svc: PackageItem) => {
     const baseMsg = isEn ? svc.whatsappMessage_en : svc.whatsappMessage;
     const msg = isWithin5km
       ? `${baseMsg}${
@@ -73,7 +78,7 @@ export default function CoreServices() {
 
         {/* 5 Uniform Services Cards: Larger size, 3 on top & 2 on bottom (centered), full-bleed background */}
         <div className="mt-14 grid grid-cols-1 md:grid-cols-6 lg:grid-cols-6 gap-6 sm:gap-8 items-stretch">
-          {servicesData.map((svc, idx) => {
+          {packagesList.map((svc, idx) => {
             const isExpanded = activeCardId === svc.id;
             const anim = "fade-up";
             const delay = (idx + 1) * 90;

@@ -1,21 +1,18 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import Image from "next/image";
 import { PackageItem } from "@/data/packages";
 import { savePackagesAction } from "@/app/admin/actions";
 import {
   Package,
-  CheckCircle2,
   Edit3,
-  Plus,
-  Trash2,
   Save,
   RotateCcw,
   Check,
   AlertCircle,
   X,
 } from "lucide-react";
-import ConfirmDialog from "./ConfirmDialog";
 
 interface PackagesManagerProps {
   initialPackages: PackageItem[];
@@ -26,7 +23,6 @@ export default function PackagesManager({ initialPackages }: PackagesManagerProp
   const [packagesList, setPackagesList] = useState<PackageItem[]>(initialPackages);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<PackageItem | null>(null);
-  const [deletingIndex, setDeletingIndex] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -50,7 +46,7 @@ export default function PackagesManager({ initialPackages }: PackagesManagerProp
 
   const startEdit = (index: number) => {
     setEditingIndex(index);
-    setEditForm({ ...packagesList[index], features: [...packagesList[index].features] });
+    setEditForm({ ...packagesList[index] });
     setStatusMessage(null);
   };
 
@@ -61,39 +57,12 @@ export default function PackagesManager({ initialPackages }: PackagesManagerProp
 
   const saveCurrentEdit = () => {
     if (!editForm || editingIndex === null) return;
+    const originalImage = packagesList[editingIndex].image;
     const updated = [...packagesList];
-    updated[editingIndex] = editForm;
+    updated[editingIndex] = { ...editForm, image: originalImage };
     setPackagesList(updated);
     setEditingIndex(null);
     setEditForm(null);
-  };
-
-  const handleAddNew = () => {
-    const newPkg: PackageItem = {
-      id: `pkg-${Date.now()}`,
-      name: "New Custom Service",
-      badge: "NEW",
-      price: "Rp 20.000",
-      unit: "/ KG",
-      turnaround: "24 Hours",
-      description: "High quality laundry care tailored to your garments.",
-      features: ["Gentle machine wash", "Steam press", "Eco packaging"],
-      popular: false,
-      whatsappMessage: "Hello Laverie! I would like to book this service.",
-    };
-    setPackagesList([...packagesList, newPkg]);
-    setEditingIndex(packagesList.length);
-    setEditForm(newPkg);
-  };
-
-  const confirmDelete = () => {
-    if (deletingIndex === null) return;
-    const updated = packagesList.filter((_, i) => i !== deletingIndex);
-    setPackagesList(updated);
-    if (editingIndex === deletingIndex) {
-      cancelEdit();
-    }
-    setDeletingIndex(null);
   };
 
   const handleReset = () => {
@@ -144,18 +113,12 @@ export default function PackagesManager({ initialPackages }: PackagesManagerProp
             <Package className="w-4 h-4 text-[#00C4D4]" />
             <span>Packages ({packagesList.length})</span>
           </h2>
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+            Fixed 5-card layout. All text and pricing fields are editable; images are locked.
+          </p>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleAddNew}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.1] border border-gray-200 dark:border-white/[0.08] transition-colors cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Package</span>
-          </button>
-
           {hasChanges && (
             <button
               type="button"
@@ -215,6 +178,7 @@ export default function PackagesManager({ initialPackages }: PackagesManagerProp
           )}
           <div className="flex-1 leading-relaxed">{statusMessage.text}</div>
           <button
+            type="button"
             onClick={() => setStatusMessage(null)}
             className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
           >
@@ -224,79 +188,60 @@ export default function PackagesManager({ initialPackages }: PackagesManagerProp
       )}
 
       {/* Package Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {packagesList.map((pkg, idx) => (
           <div
             key={pkg.id}
-            className={`bg-white dark:bg-[#0D161E] rounded-3xl p-6 border transition-all flex flex-col justify-between ${
-              pkg.popular
-                ? "border-[#00C4D4] ring-1 ring-[#00C4D4]/30 shadow-md shadow-[#00C4D4]/10"
-                : "border-gray-200/80 dark:border-white/[0.08] shadow-xs"
-            }`}
+            className="bg-white dark:bg-[#0D161E] rounded-3xl overflow-hidden border border-gray-200/80 dark:border-white/[0.08] shadow-xs flex flex-col justify-between"
           >
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 dark:bg-white/[0.08] dark:text-gray-300">
-                  {pkg.badge || "Standard Tier"}
-                </span>
-                {pkg.popular && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#00C4D4] text-gray-950">
-                    Featured
+              {/* Fixed Image Preview */}
+              <div className="relative h-44 w-full bg-gray-100 dark:bg-[#13222E]">
+                <Image
+                  src={pkg.image}
+                  alt={pkg.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                <div className="absolute bottom-3 left-4 right-4 text-white">
+                  <h3 className="text-base font-bold leading-snug">
+                    {pkg.title_id || pkg.title}
+                    {(pkg.titleSecondary_id || pkg.titleSecondary) && (
+                      <span className="text-[#8EE0D2] font-normal">
+                        {" "}- {pkg.titleSecondary_id || pkg.titleSecondary}
+                      </span>
+                    )}
+                  </h3>
+                </div>
+              </div>
+
+              <div className="p-5 space-y-3">
+                <p className="text-xs italic text-gray-500 dark:text-gray-400 line-clamp-2">
+                  &ldquo;{pkg.quote_id || pkg.quote}&rdquo;
+                </p>
+
+                <p className="text-xs text-gray-700 dark:text-slate-300 leading-relaxed line-clamp-3">
+                  {pkg.description_id || pkg.description}
+                </p>
+
+                <div className="pt-2 border-t border-gray-100 dark:border-white/[0.06] text-xs">
+                  <span className="font-semibold text-[#008C99] dark:text-[#8EE0D2]">
+                    {pkg.price_id || pkg.price}
                   </span>
-                )}
-              </div>
-
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                {pkg.name}
-              </h3>
-
-              <div className="mt-2 mb-4 flex items-baseline gap-2 flex-wrap">
-                <span className="text-2xl font-extrabold text-gray-900 dark:text-white">
-                  {pkg.price}
-                </span>
-                <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-                  {pkg.unit}
-                </span>
-                <span className="text-gray-300 dark:text-gray-600">•</span>
-                <span className="text-xs text-gray-500 dark:text-gray-400">
-                  {pkg.turnaround}
-                </span>
-              </div>
-
-              <p className="text-xs text-gray-600 dark:text-slate-300 leading-relaxed mb-4">
-                {pkg.description}
-              </p>
-
-              <div className="space-y-2 pt-3 border-t border-gray-100 dark:border-white/[0.06]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 block mb-1">
-                  Features ({pkg.features.length})
-                </span>
-                {pkg.features.map((feat, fIdx) => (
-                  <div key={fIdx} className="flex items-start gap-2 text-xs text-gray-600 dark:text-slate-300">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#00C4D4] shrink-0 mt-0.5" />
-                    <span>{feat}</span>
-                  </div>
-                ))}
+                </div>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-gray-100 dark:border-white/[0.06] flex items-center gap-2">
+            <div className="px-5 pb-5 pt-2">
               <button
                 type="button"
                 onClick={() => startEdit(idx)}
-                className="flex-1 h-10 px-4 rounded-xl bg-gray-100 dark:bg-[#13222E] hover:bg-gray-200 dark:hover:bg-[#182C3D] text-xs font-semibold text-gray-800 dark:text-gray-200 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full h-10 px-4 rounded-xl bg-gray-100 dark:bg-[#13222E] hover:bg-gray-200 dark:hover:bg-[#182C3D] text-xs font-semibold text-gray-800 dark:text-gray-200 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Edit</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDeletingIndex(idx)}
-                className="h-10 w-10 flex items-center justify-center rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
-                title="Delete Package"
-              >
-                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -306,10 +251,10 @@ export default function PackagesManager({ initialPackages }: PackagesManagerProp
       {/* Edit Package Dialog Modal */}
       {editingIndex !== null && editForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
-          <div className="bg-white dark:bg-[#0D161E] border border-gray-200 dark:border-white/10 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4 my-8 animate-in zoom-in-95 duration-150">
+          <div className="bg-white dark:bg-[#0D161E] border border-gray-200 dark:border-white/10 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4 my-8 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-white/[0.08]">
               <h3 className="font-bold text-sm text-gray-900 dark:text-white">
-                Edit Package
+                Edit Package — {editForm.title_id || editForm.title}
               </h3>
               <button
                 type="button"
@@ -322,78 +267,40 @@ export default function PackagesManager({ initialPackages }: PackagesManagerProp
 
             <div>
               <label className="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">
-                Package Name
+                Title
               </label>
               <input
                 type="text"
-                value={editForm.name}
-                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                value={editForm.title_id}
+                onChange={(e) => setEditForm({ ...editForm, title_id: e.target.value, title: "" })}
                 className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">
-                  Price
-                </label>
-                <input
-                  type="text"
-                  value={editForm.price}
-                  onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">
-                  Unit
-                </label>
-                <input
-                  type="text"
-                  value={editForm.unit}
-                  onChange={(e) => setEditForm({ ...editForm, unit: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">
-                  Turnaround
-                </label>
-                <input
-                  type="text"
-                  value={editForm.turnaround}
-                  onChange={(e) => setEditForm({ ...editForm, turnaround: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">
-                  Badge
-                </label>
-                <input
-                  type="text"
-                  value={editForm.badge || ""}
-                  onChange={(e) => setEditForm({ ...editForm, badge: e.target.value })}
-                  placeholder="e.g. MOST POPULAR"
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-1">
-              <input
-                type="checkbox"
-                id={`popular-${editForm.id}`}
-                checked={editForm.popular || false}
-                onChange={(e) => setEditForm({ ...editForm, popular: e.target.checked })}
-                className="rounded border-gray-300 text-[#00C4D4] focus:ring-[#00C4D4]"
-              />
-              <label htmlFor={`popular-${editForm.id}`} className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                Featured Card
+            <div>
+              <label className="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">
+                Secondary Title (optional)
               </label>
+              <input
+                type="text"
+                value={editForm.titleSecondary_id || ""}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, titleSecondary_id: e.target.value, titleSecondary: "" })
+                }
+                className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">
+                Quote
+              </label>
+              <textarea
+                rows={2}
+                value={editForm.quote_id}
+                onChange={(e) => setEditForm({ ...editForm, quote_id: e.target.value, quote: "" })}
+                className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white"
+              />
             </div>
 
             <div>
@@ -401,38 +308,37 @@ export default function PackagesManager({ initialPackages }: PackagesManagerProp
                 Description
               </label>
               <textarea
-                rows={2}
-                value={editForm.description}
-                onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                rows={3}
+                value={editForm.description_id}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, description_id: e.target.value, description: "" })
+                }
                 className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white"
               />
             </div>
 
             <div>
               <label className="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">
-                Features (one per line)
+                Price Display
               </label>
-              <textarea
-                rows={3}
-                value={editForm.features.join("\n")}
-                onChange={(e) =>
-                  setEditForm({
-                    ...editForm,
-                    features: e.target.value.split("\n").filter((l) => l.trim().length > 0),
-                  })
-                }
-                className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white font-mono"
+              <input
+                type="text"
+                value={editForm.price_id}
+                onChange={(e) => setEditForm({ ...editForm, price_id: e.target.value, price: "" })}
+                className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white"
               />
             </div>
 
             <div>
               <label className="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">
-                WhatsApp Message Template
+                WhatsApp Message
               </label>
-              <input
-                type="text"
+              <textarea
+                rows={2}
                 value={editForm.whatsappMessage}
-                onChange={(e) => setEditForm({ ...editForm, whatsappMessage: e.target.value })}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, whatsappMessage: e.target.value, whatsappMessage_en: "" })
+                }
                 className="w-full px-3 py-2 rounded-xl text-xs bg-gray-50 dark:bg-[#13222E] border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white"
               />
             </div>
@@ -456,16 +362,6 @@ export default function PackagesManager({ initialPackages }: PackagesManagerProp
           </div>
         </div>
       )}
-
-      {/* Confirmation Dialog */}
-      <ConfirmDialog
-        isOpen={deletingIndex !== null}
-        title="Delete Package"
-        message="Are you sure you want to delete this package? Remember to click Save to apply changes."
-        confirmText="Delete"
-        onConfirm={confirmDelete}
-        onCancel={() => setDeletingIndex(null)}
-      />
     </div>
   );
 }

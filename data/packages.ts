@@ -1,104 +1,124 @@
 export interface PackageItem {
   id: string;
-  name: string;
-  badge?: string;
-  price: string;
-  unit: string;
-  turnaround: string;
-  turnaround_en?: string;
+  title: string;
+  title_id: string;
+  titleSecondary?: string;
+  titleSecondary_id?: string;
   description: string;
-  description_en?: string;
-  features: string[];
-  features_en?: string[];
-  popular?: boolean;
+  description_id: string;
+  quote: string;
+  quote_id: string;
+  price: string;
+  price_id: string;
+  image: string;
   whatsappMessage: string;
-  whatsappMessage_en?: string;
+  whatsappMessage_en: string;
 }
 
 export const packages: PackageItem[] = [
   {
-    id: "regular",
-    name: "Regular Care",
-    price: "Rp 15.000",
-    unit: "/ KG",
-    turnaround: "24 - 48 Jam",
-    turnaround_en: "24 - 48 Hours",
-    description: "Perawatan menyeluruh untuk pakaian sehari-hari dan kebutuhan penting Anda.",
-    description_en: "Comprehensive care for your everyday garments and essentials.",
-    features: [
-      "Pencucian lembut dengan suhu terkontrol",
-      "Siklus pengeringan tumble yang lembut",
-      "Lipatan rapi & kemasan standar hotel",
-      "Pelembut kain tersertifikasi ramah lingkungan",
-      "Gratis tas laundry standar",
-    ],
-    features_en: [
-      "Gentle temperature-controlled wash",
-      "Soft tumble dry cycle",
-      "Neat hotel-grade fold & packaging",
-      "Eco-certified fabric softener",
-      "Complimentary standard bag",
-    ],
-    popular: false,
-    whatsappMessage: "Halo Laverie! Saya ingin memesan paket Regular Care (/KG).",
-    whatsappMessage_en: "Hello Laverie! I would like to order the Regular Care package (/KG).",
+    id: "premium-kilo",
+    title: "Everyday Essentials",
+    title_id: "Everyday Essentials",
+    titleSecondary: "Premium Kilo",
+    titleSecondary_id: "Premium Kilo",
+    description:
+      "Designed for the rhythm of everyday life, our Premium Kilo service brings thoughtful care to the clothes you wear most. Each piece is treated with attention to cleanliness, freshness, and comfort, leaving your everyday wardrobe feeling beautifully refreshed.",
+    description_id:
+      "Dirancang untuk ritme keseharian Anda, layanan Premium Kilo menghadirkan perawatan penuh perhatian untuk pakaian yang paling sering Anda kenakan. Setiap helai dirawat dengan fokus pada kebersihan, kesegaran, dan kenyamanan, menjadikan busana harian Anda terasa segar kembali.",
+    quote:
+      "Because everyday essentials deserve more than just a wash — they deserve care that makes every day feel a little more effortless.",
+    quote_id:
+      "Karena pakaian harian Anda layak mendapatkan lebih dari sekadar dicuci — mereka berhak atas perawatan yang membuat setiap hari terasa lebih ringan.",
+    price: "Start from 15K per Kilo (minimum order 3 Kilograms)",
+    price_id: "Mulai dari 15K per Kilo (minimum order 3 Kilogram)",
+    image: "/images/services/premium-kilo.png",
+    whatsappMessage:
+      "Halo Laverie! Saya tertarik untuk konsultasi dan memesan layanan 01 / Premium Kilo (Everyday Essentials).",
+    whatsappMessage_en:
+      "Hello Laverie! I would like to inquire and book the 01 / Premium Kilo (Everyday Essentials) service.",
   },
   {
-    id: "express",
-    name: "12H Hotel Express",
-    badge: "FEATURED",
-    price: "Rp 25.000",
-    unit: "/ KG",
-    turnaround: "Hari yang Sama (12 Jam)",
-    turnaround_en: "Same Day (12 Hours)",
-    description: "Dirancang khusus untuk perjalanan bisnis, liburan singkat, dan jadwal mendesak.",
-    description_en: "Tailored for business trips, short getaways, and urgent itineraries.",
-    features: [
-      "Prioritas express selesai di hari yang sama",
-      "Antar jemput lobi hotel / pintu sebelum jam 10:00",
-      "Pakaian diantar kembali sebelum jam 22:00 malam",
-      "Setrika uap penghilang kerutan pakaian",
-      "Sanitasi ozon anti-bakteri",
-      "Kemasan steril siap bepergian",
-    ],
-    features_en: [
-      "Priority same-day express turnaround",
-      "Hotel lobby or doorstep pickup before 10 AM",
-      "Evening return before 10 PM",
-      "Wrinkle-release steam press",
-      "Anti-bacterial ozone sanitization",
-      "Sealed travel-ready packaging",
-    ],
-    popular: true,
-    whatsappMessage: "Halo Laverie! Saya ingin memesan paket 12H Hotel Express (Same Day).",
-    whatsappMessage_en: "Hello Laverie! I would like to book the 12H Hotel Express package (Same Day).",
+    id: "delicates",
+    title: "The Delicates",
+    title_id: "The Delicates",
+    description:
+      "Some garments call for a different kind of attention. Our Delicates service is thoughtfully designed for pieces that require a gentler approach, from delicate fabrics to treasured wardrobe essentials. Each garment receives individual attention, with careful handling and considered treatment to preserve its texture, character, and natural elegance.",
+    description_id:
+      "Beberapa pakaian membutuhkan perhatian yang berbeda. Layanan Delicates kami dirancang secara khusus untuk busana yang membutuhkan pendekatan lebih lembut, mulai dari bahan kain halus hingga pakaian kesayangan Anda. Setiap helai ditangani secara individual dengan teknik cermat untuk menjaga tekstur, karakter, dan keanggunan alaminya.",
+    quote: "Because the pieces you value deserve care beyond the ordinary.",
+    quote_id:
+      "Karena pakaian berharga Anda layak mendapatkan perawatan di luar yang biasa.",
+    price: "Start from 35,000",
+    price_id: "Mulai dari 35.000",
+    image: "/images/services/delicates-scarf.png",
+    whatsappMessage:
+      "Halo Laverie! Saya ingin konsultasi dan memesan layanan 02 / Delicates (The Delicates).",
+    whatsappMessage_en:
+      "Hello Laverie! I would like to inquire and book the 02 / Delicates (The Delicates) service.",
   },
   {
-    id: "premium",
-    name: "Delicate & Premium",
-    badge: "BESPOKE CARE",
-    price: "Rp 35.000",
-    unit: "/ Piece / KG",
-    turnaround: "24 - 36 Jam",
-    turnaround_en: "24 - 36 Hours",
-    description: "Perawatan khusus untuk jas, sutra, pakaian desainer, dan linen halus.",
-    description_en: "Specialized gentle care for suits, silks, designer wear, and fine linen.",
-    features: [
-      "Pemeriksaan jenis kain & penanganan noda khusus",
-      "Deterjen premium yang telah teruji dermatologis",
-      "Setrika uap manual & perapian presisi tinggi",
-      "Gantungan pakaian & penutup debu bersirkulasi udara",
-      "Ideal untuk blazer bisnis, gaun & bahan wol",
-    ],
-    features_en: [
-      "Individual fabric inspection & spot treatment",
-      "Dermatologically tested premium detergent",
-      "Hand steam & artisan pressing",
-      "Garment hanger & breathable dust cover",
-      "Ideal for business blazers, dresses & woolens",
-    ],
-    popular: false,
-    whatsappMessage: "Halo Laverie! Saya ingin bertanya tentang paket Delicate & Premium Care.",
-    whatsappMessage_en: "Hello Laverie! I would like to enquire about the Delicate & Premium Care package.",
+    id: "bedlinen",
+    title: "The Linen Collection",
+    title_id: "The Linen Collection",
+    titleSecondary: "Bedlinen",
+    titleSecondary_id: "Bedlinen",
+    description:
+      "A restful home begins with the comfort of beautifully cared-for linens. From bed sheets to duvet covers and pillowcases, each piece receives thoughtful cleaning and attentive finishing to restore its freshness, softness, and inviting feel. With a considered approach to every detail, we bring renewed comfort to your personal sanctuary, making every return to rest feel effortlessly special.",
+    description_id:
+      "Kenyamanan istirahat di rumah berawal dari sprei dan linen yang dirawat dengan sempurna. Dari sprei, duvet cover, hingga sarung bantal, setiap helai dibersihkan dan diselesaikan dengan penuh perhatian untuk mengembalikan kesegaran, kelembutan, dan rasa nyaman. Kami menghadirkan kembali kenyamanan pada ruang istirahat pribadi Anda.",
+    quote: "Because true comfort is found in the little things.",
+    quote_id:
+      "Karena kenyamanan sejati berawal dari hal-hal kecil yang dirawat dengan baik.",
+    price: "Start from 50K per piece",
+    price_id: "Mulai dari 50K per helai",
+    image: "/images/services/bedlinen.png",
+    whatsappMessage:
+      "Halo Laverie! Saya ingin konsultasi dan memesan layanan 03 / Bedlinen (The Linen Collection).",
+    whatsappMessage_en:
+      "Hello Laverie! I would like to inquire and book the 03 / Bedlinen (The Linen Collection) service.",
+  },
+  {
+    id: "recoloring",
+    title: "Color Revival",
+    title_id: "Color Revival",
+    titleSecondary: "Recoloring",
+    titleSecondary_id: "Recoloring",
+    description:
+      "Some pieces are simply too special to let go. Our Recoloring service offers a thoughtful way to bring renewed life to garments that have lost their original vibrancy, restoring depth and richness to their color. Through a careful recoloring process, we help refresh the appearance of your cherished pieces while preserving what makes them worth keeping.",
+    description_id:
+      "Beberapa pakaian terlalu berharga untuk dilepaskan begitu saja. Layanan Recoloring kami menawarkan cara terbaik untuk mengembalikan kehidupan pada busana yang telah memudar, memulihkan kedalaman dan kekayaan warnanya. Melalui proses pewarnaan ulang yang presisi, kami memperbarui tampilan pakaian kesayangan Anda tanpa menghilangkan kenangan berharga di setiap seratnya.",
+    quote:
+      "A new expression of color, with the same memories woven into every thread.",
+    quote_id:
+      "Ekspresi warna yang baru, dengan kenangan yang tetap hidup di setiap jalinan benang.",
+    price: "Start from 80K per piece",
+    price_id: "Mulai dari 80K per helai",
+    image: "/images/services/recoloring.png",
+    whatsappMessage:
+      "Halo Laverie! Saya ingin konsultasi dan memesan layanan 04 / Recoloring (Color Revival).",
+    whatsappMessage_en:
+      "Hello Laverie! I would like to inquire and book the 04 / Recoloring (Color Revival) service.",
+  },
+  {
+    id: "shoepreme",
+    title: "Shoe & Bag Atelier",
+    title_id: "Shoe & Bag Atelier",
+    titleSecondary: "Shoepreme",
+    titleSecondary_id: "Shoepreme",
+    description:
+      "Some of your most treasured pieces deserve attention beyond everyday care. Through our collaboration with Shoepreme, we bring specialized care to your shoes and bags, treating each piece with an understanding of its material, craftsmanship, and character. From gentle cleaning to thoughtful restoration, every process is approached with precision and attention to detail, helping preserve the beauty and extend the life of the pieces you love.",
+    description_id:
+      "Beberapa koleksi paling berharga Anda berhak mendapatkan perhatian di luar perawatan biasa. Melalui kolaborasi eksklusif kami bersama Shoepreme, kami menghadirkan perawatan khusus untuk sepatu dan tas Anda, memperlakukan setiap item dengan pemahaman mendalam atas material dan keahlian buatannya. Dari pembersihan lembut hingga restorasi menyeluruh, membantu merawat keindahan dan memperpanjang masa pakai barang kesayangan Anda.",
+    quote: "Because exceptional care should never stop at your wardrobe.",
+    quote_id:
+      "Karena perawatan istimewa tidak seharusnya berhenti hanya pada pakaian Anda.",
+    price: "Start from 100K per pair",
+    price_id: "Mulai dari 100K per pasang",
+    image: "/images/services/shoepreme.png",
+    whatsappMessage:
+      "Halo Laverie! Saya ingin konsultasi dan memesan layanan 05 / Shoe & Bag Atelier bersama Shoepreme.",
+    whatsappMessage_en:
+      "Hello Laverie! I would like to inquire and book the 05 / Shoe & Bag Atelier in collaboration with Shoepreme.",
   },
 ];
