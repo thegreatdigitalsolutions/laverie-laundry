@@ -52,7 +52,7 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Laundry Premium Jakarta & Jakarta Utara | Laverie Premium Laundry",
+    default: "Laverie Premium Laundry | Laundry Premium Jakarta Utara",
     template: "%s | Laverie Premium Laundry",
   },
   description:
@@ -85,7 +85,7 @@ export const metadata: Metadata = {
     locale: "id_ID",
     url: SITE_URL,
     siteName: "Laverie Premium Laundry",
-    title: "Laundry Premium Jakarta & Jakarta Utara | Laverie",
+    title: "Laverie Premium Laundry | Laundry Premium Jakarta Utara",
     description:
       "Laundry premium, express, dan antar jemput di PIK serta GreenBay Pluit. Perawatan pakaian profesional untuk hotel, apartemen, dan hunian di Jakarta Utara.",
     images: [
@@ -97,7 +97,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Laundry Premium Jakarta | Laverie Premium Laundry",
+    title: "Laverie Premium Laundry | Laundry Premium Jakarta",
     description:
       "Laundry premium dan express dengan layanan antar jemput di PIK, GreenBay Pluit, dan Jakarta Utara.",
     images: ["/images/hero/laverie-hero-clean.jpg"],
